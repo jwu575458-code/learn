@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5f7">
+  <title>AI 核心概念 — 从想法到行动</title>
+  <style>
+    :root{--ink:#1d1d1f;--muted:#6e6e73;--blue:#06c;--paper:#f5f5f7;--white:#fff;--line:#d2d2d7;--mint:#b7f4dc;--lav:#d7d2ff;--peach:#ffd9bf}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Microsoft YaHei",sans-serif;letter-spacing:-.02em}a{color:inherit;text-decoration:none}button{font:inherit}
+    .nav{height:52px;position:sticky;top:0;z-index:5;background:rgba(250,250,252,.82);backdrop-filter:blur(18px);border-bottom:1px solid rgba(0,0,0,.07)}.nav-inner{max-width:1040px;height:100%;margin:auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:650;font-size:15px}.nav-links{display:flex;gap:27px;font-size:12px;color:#424245}.nav-links a:hover{color:var(--blue)}
+    .hero{text-align:center;padding:96px 22px 74px;overflow:hidden}.eyebrow{font-size:16px;font-weight:600;color:#54545a}.hero h1{font-size:clamp(48px,9vw,92px);letter-spacing:-.075em;line-height:.98;margin:18px 0 20px;font-weight:700}.gradient{background:linear-gradient(105deg,#007aff 10%,#7545ff 52%,#e24d9a 90%);color:transparent;background-clip:text}.hero p{font-size:clamp(18px,2.3vw,24px);line-height:1.45;color:var(--muted);max-width:700px;margin:0 auto 28px}.actions{display:flex;justify-content:center;gap:20px;color:var(--blue);font-size:17px}.actions a:hover{text-decoration:underline}.arrow{font-size:14px}
+    .orbit{height:310px;max-width:760px;margin:62px auto 0;position:relative;display:grid;place-items:center}.glow{position:absolute;width:250px;height:250px;border-radius:50%;background:radial-gradient(circle,#fff 0,#d7e7ff 42%,rgba(180,201,255,.1) 72%);filter:blur(2px)}.core{position:relative;width:142px;height:142px;border-radius:38px;background:linear-gradient(145deg,#fff,#dfe9ff);box-shadow:0 25px 70px #445ca533,inset 0 1px 0 #fff;display:grid;place-items:center;font-size:53px}.node{position:absolute;padding:13px 18px;border-radius:18px;background:#ffffffc9;box-shadow:0 12px 35px #1d1d1f13;border:1px solid #ffffff;font-size:14px;font-weight:600;backdrop-filter:blur(10px)}.node small{display:block;font-size:11px;color:var(--muted);font-weight:450;margin-top:3px}.n1{top:12px;left:17%}.n2{top:52px;right:10%}.n3{bottom:18px;right:20%}.n4{bottom:10px;left:13%}.n5{top:43%;left:1%}
+    .section{max-width:1040px;margin:0 auto;padding:65px 24px}.section-head{text-align:center;margin-bottom:38px}.section-head .eyebrow{font-size:13px;color:#777}.section h2{font-size:clamp(36px,6vw,58px);letter-spacing:-.065em;margin:10px 0}.section-head p{font-size:18px;color:var(--muted);margin:0}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{min-height:255px;padding:27px;border-radius:25px;background:var(--white);display:flex;flex-direction:column;justify-content:space-between;transition:transform .25s,box-shadow .25s}.card:hover{transform:translateY(-5px);box-shadow:0 18px 45px #0000000c}.icon{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:24px}.i-blue{background:#e6f1ff}.i-purple{background:#efebff}.i-green{background:#e4f8ee}.i-orange{background:#fff0e4}.i-pink{background:#ffeaf2}.i-dark{background:#e9e9eb}.card h3{font-size:24px;letter-spacing:-.045em;margin:22px 0 8px}.card p{color:var(--muted);line-height:1.55;margin:0;font-size:15px}.tag{font-size:12px;color:var(--blue);font-weight:600;margin-top:18px}
+    .story{max-width:1040px;margin:25px auto 90px;padding:0 24px}.story-box{border-radius:32px;background:#111114;color:white;padding:54px;display:grid;grid-template-columns:1fr 1fr;gap:35px;align-items:center;overflow:hidden}.story h2{font-size:clamp(34px,5vw,54px);line-height:1.02;letter-spacing:-.06em;margin:0 0 17px}.story p{color:#aaaab0;font-size:17px;line-height:1.55}.steps{display:grid;gap:10px}.step{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:#ffffff0b;border:1px solid #ffffff12}.num{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#ffffff17;color:#fff;font-size:13px}.step b{font-size:15px}.step span{display:block;color:#a5a5ad;font-size:12px;margin-top:3px}
+    .quote{text-align:center;max-width:820px;margin:0 auto;padding:10px 24px 95px}.quote blockquote{font-size:clamp(24px,4vw,39px);font-weight:650;letter-spacing:-.05em;line-height:1.2;margin:0}.quote p{color:var(--muted);font-size:14px;margin-top:18px}.footer{border-top:1px solid var(--line);padding:25px 24px;color:#86868b;font-size:12px}.footer-inner{max-width:1040px;margin:auto;display:flex;justify-content:space-between;gap:20px}
+    @media(max-width:700px){.nav-links{gap:14px}.nav-links a:nth-child(3){display:none}.hero{padding-top:70px}.orbit{height:260px;margin-top:35px}.core{width:110px;height:110px;font-size:42px;border-radius:30px}.node{padding:10px 12px;font-size:12px}.n1{left:8%}.n2{right:4%}.n4{left:4%}.n5{left:0}.cards{grid-template-columns:1fr 1fr}.card{min-height:220px;padding:21px}.story-box{grid-template-columns:1fr;padding:33px 25px}.section{padding:48px 18px}.footer-inner{flex-direction:column}}
+    @media(max-width:430px){.nav-links a:nth-child(2){display:none}.cards{grid-template-columns:1fr}.card{min-height:190px}.n5{left:-2%}.n2{right:-1%}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+  </style>
+</head>
+<body>
+  <nav class="nav"><div class="nav-inner"><a class="brand" href="#top">AI 核心</a><div class="nav-links"><a href="#concepts">核心概念</a><a href="#workflow">如何协作</a><a href="#remember">记忆口诀</a></div></div></nav>
+  <main id="top">
+    <section class="hero">
+      <div class="eyebrow">把 AI 的组成，一次看懂。</div>
+      <h1>从想法，<br><span class="gradient">到行动。</span></h1>
+      <p>大模型理解目标，Skill 提供方法，工具执行动作。Agent 把它们组织起来，帮你完成任务。</p>
+      <div class="actions"><a href="#concepts">探索核心概念 <span class="arrow">↓</span></a><a href="#workflow">看看它们如何配合 <span class="arrow">›</span></a></div>
+      <div class="orbit" aria-label="AI Agent 与相关能力的关系示意图"><div class="glow"></div><div class="core" aria-hidden="true">✦</div><div class="node n1">大模型<small>理解与推理</small></div><div class="node n2">Skill<small>任务方法</small></div><div class="node n3">工具<small>执行动作</small></div><div class="node n4">应用<small>提供服务</small></div><div class="node n5">MCP<small>连接协议</small></div></div>
+    </section>
+    <section class="section" id="concepts"><div class="section-head"><div class="eyebrow">THE BUILDING BLOCKS</div><h2>各司其职，协同工作。</h2><p>先弄清每个名词回答什么问题。</p></div>
+      <div class="cards">
+        <article class="card"><div><div class="icon i-blue">✧</div><h3>大模型</h3><p>负责理解你说的话、整理信息并生成回答。它像助手的大脑。</p></div><div class="tag">理解与推理　↗</div></article>
+        <article class="card"><div><div class="icon i-purple">◈</div><h3>Skill</h3><p>把一类事情的步骤和标准写下来，让任务做得更稳定。</p></div><div class="tag">可复用的方法　↗</div></article>
+        <article class="card"><div><div class="icon i-green">⌘</div><h3>工具</h3><p>模型可以调用的具体动作，例如搜索网页、计算或读写文件。</p></div><div class="tag">让事情发生　↗</div></article>
+        <article class="card"><div><div class="icon i-orange">▦</div><h3>应用与服务</h3><p>日历、云盘、邮件等实际软件。工具能力往往由它们提供。</p></div><div class="tag">真实的服务　↗</div></article>
+        <article class="card"><div><div class="icon i-pink">⇄</div><h3>MCP</h3><p>连接 AI 应用与外部工具、数据的一种开放协议。</p></div><div class="tag">约定如何连接　↗</div></article>
+        <article class="card"><div><div class="icon i-dark">◎</div><h3>Agent</h3><p>围绕一个目标组织模型、指令和工具，逐步完成多步任务。</p></div><div class="tag">从目标到结果　↗</div></article>
+      </div>
+    </section>
+    <section class="story" id="workflow"><div class="story-box"><div><div class="eyebrow">A SIMPLE EXAMPLE</div><h2>安排一场会议。<br>看看 AI 怎么做。</h2><p>你提出目标后，Agent 会把任务拆成几个动作，再调用合适的能力完成它。</p></div><div class="steps"><div class="step"><div class="num">1</div><div><b>理解目标</b><span>“下周和小林开半小时会议”</span></div></div><div class="step"><div class="num">2</div><div><b>按规则找时间</b><span>Skill 可提供日程安排偏好</span></div></div><div class="step"><div class="num">3</div><div><b>查询日历空档</b><span>调用日历工具，读取可用时间</span></div></div><div class="step"><div class="num">4</div><div><b>创建会议</b><span>经确认后写入日历应用</span></div></div></div></div></section>
+    <section class="quote" id="remember"><blockquote>模型想和说，Skill 教方法，<br>工具做动作，Agent 组织流程。</blockquote><p>不同产品的实现会有差异；理解分工，比背固定公式更重要。</p></section>
+  </main>
+  <footer class="footer"><div class="footer-inner"><span>AI 核心概念 · 学习页面</span><span>独立学习示例　·　单文件 HTML</span></div></footer>
+</body>
+</html>

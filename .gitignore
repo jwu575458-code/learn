@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+
+# Project-local environments and tool caches
+.venv/
+**/.venv/
+.env
+.env.*
+!.env.example
+
+# Local data and generated files
+*.db
+*.sqlite
+*.sqlite3
+*.log
+.DS_Store
+Thumbs.db
+
+# Nested repository metadata is kept locally, while project files are tracked here
+**/.git/
+**/.git-publish-hold/
