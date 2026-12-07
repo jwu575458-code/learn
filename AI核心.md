@@ -85,7 +85,7 @@ Agent 围绕目标把流程组织起来。**
 > **对你原来理解的修正：**“插件 + 大模型 = Agent”可以作为粗略印象，但并不完整。更稳妥的理解是：**Agent 是一种组织模型、指令、工具和执行流程来完成目标的系统**；插件只是可选的能力来源之一。
 
 
-### SubAgent（子代理）
+### SubAgent（子代理）(记忆会跟主agent分开不会互相污染)
 
 > **是什么：**主 Agent 把一个较大的任务拆成几个清楚、彼此独立的小任务，交给多个子代理并行处理；主 Agent 负责汇总结果、协调和整合。
 
@@ -137,6 +137,16 @@ Agent 围绕目标把流程组织起来。**
 - **`$` 美元符号：**显式调用 Skill。例：`$test-note 整理这段测试记录`。`$` 后应使用已安装且当前会话可识别的 Skill 名称。
 
 **简单记忆：**`/` 找命令，`@` 选或提及对象，`$` 调用 Skill。输入符号后优先从弹出的候选项中选择，避免猜名称。
+
+## 不同主题使用不同对话
+
+为了减少上下文混杂，**不同主题尽量新开一个对话；需要在同一任务中隔离并行子任务时，可以使用 SubAgent**。
+
+- **新开对话：**适合主题或目标不同的工作。例如记账本开发、现场故障排查、学习 Git，分别放在不同对话里。
+- **使用 SubAgent：**适合把同一任务中彼此独立的小工作分开处理。例如开发记账本时，让一个 SubAgent 调研相似开源项目，另一个检查需求文档，再由主 Agent 汇总结果。交办时要写清任务、范围和交付内容。
+- **继续原对话：**适合同一主题或项目的连续工作，便于沿用已有背景。若目标明显改变或旧对话包含大量无关内容，建议新开对话，并说明项目位置和当前目标。
+
+SubAgent 能帮助隔离子任务的处理过程，但主对话仍负责整体目标、汇总和决策；它不等于一个完全独立的新主题对话。
 
 ## 如何使用 Codex 计划模式
 
@@ -292,6 +302,208 @@ __pycache__/
 之后每次提交项目时，Git 会按这个文件里的规则自动忽略这些内容。
 
 这样 `.venv` 虚拟环境和 Python 缓存不会被提交。记住这三步就够了：**项目根目录建一次仓库；每次改完运行 `git add .`；再用 `git commit -m "改动说明"` 保存版本。**
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## 当前已安装 Skills 与插件清单
+
+> **盘点日期：2026-12-07。**以下根据本机 Codex 技能目录、插件缓存和当前会话可用工具整理。插件更新、切换账号或会话后，清单可能变化。Skill 是工作方法说明；插件或工具包提供具体能力。
+
+### Skills（技能）
+
+#### 个人用户目录
+
+- **brainstorming**：开始新功能或创意任务前梳理需求与方案。
+- **caveman**：用简短直接的风格回答。
+- **find-skills**：搜索适合任务的现成 Skill。
+- **markitdown-convert**：指导把文档转换为 Markdown，不擅自安装转换程序。
+- **playwright**：自动操作浏览器、填写网页和检查网页流程。
+- **using-superpowers**：先检查并按适用 Skill 的流程工作。
+
+#### Codex、编程与通用能力
+
+- **desktop-review**：整理 Codex 桌面代码评审评论和 PR 差异链接。
+- **computer-use**：操作 Windows 桌面应用。
+- **create-statusline**：创建并启用 Codex CLI 状态栏。
+- **review-agent**：对指定代码改动做只读、以缺陷为重点的审查。
+- **openai-docs**：查阅 Codex 和 ChatGPT 功能、配置说明。
+- **skill-creator**：创建或修改可复用的 Codex Skill。
+- **skill-installer**：从精选目录或 GitHub 仓库安装 Skill。
+- **plugin-management**：发现插件、查看权限和管理插件连接。
+- **visualize**：创建图表、模拟、地图或交互式可视化。
+- **imagegen**：生成或编辑位图图片。
+
+#### Superpowers 插件提供的开发流程 Skills
+
+Superpowers 是一套可组合的开发流程。下列 Skills 帮助 Agent 按任务需要梳理需求、规划、实现、调试和评审；其中 brainstorming 和 using-superpowers 与个人技能目录中的技能同名。
+
+- **brainstorming**：先澄清需求并讨论设计。
+- **using-superpowers**：检查并调用适用的 Superpowers 流程。
+- **writing-plans**：把已确认的设计拆成可执行步骤。
+- **executing-plans**：按计划逐项实施并复核。
+- **subagent-driven-development**：将独立实施任务交给子 Agent，并做阶段评审。
+- **dispatching-parallel-agents**：并行处理互相独立的子任务。
+- **test-driven-development**：按先测试、再实现、再重构的循环开发。
+- **systematic-debugging**：按步骤定位问题根因。
+- **verification-before-completion**：完成前核实结果和证据。
+- **requesting-code-review**：请求对改动进行代码评审。
+- **receiving-code-review**：分析并处理收到的评审意见。
+- **using-git-worktrees**：用独立工作区隔离并行开发分支。
+- **finishing-a-development-branch**：检查分支成果并整理后续合并或保留步骤。
+- **writing-skills**：编写和改进可复用的 Skills。
+- **superpowers**：介绍并引导使用 Superpowers 开发流程。
+
+#### Canva 设计能力
+
+- **canva-agent-guide**：选择合适的 Canva 工作流程和工具。
+- **canva-autofill**：用结构化内容填充 Canva 品牌模板。
+- **canva-brand-check**：检查设计是否符合品牌颜色、字体和语气。
+- **canva-bulk-create**：根据表格批量生成 Canva 设计。
+- **canva-cli**：用命令行调用 Canva API。
+- **canva-create-flyer**：创建单页宣传传单。
+- **canva-design-feedback**：评审设计布局、文案和可读性。
+- **canva-edit-design**：修改现有设计的文字、图片和版式。
+- **canva-implement-feedback**：根据评审意见修改设计。
+- **canva-instagram-post**：制作 Instagram 帖子、快拍或轮播图。
+- **canva-product-ad**：用产品图片制作电商广告。
+- **canva-resize-for-social-media**：调整设计以适配不同社交平台尺寸。
+- **canva-social-media-campaign**：制作配套的社交媒体图文和短视频。
+- **canva-thumbnail-maker**：制作 YouTube 视频缩略图。
+
+#### 文档、协作与办公
+
+- **documents**：读取、创建、修改和检查 Word 文档。
+- **pdf**：读取、创建、检查和渲染 PDF。
+- **Presentations**：创建、读取或修改演示文稿。
+- **Spreadsheets**：创建、修改、分析和可视化电子表格。
+- **excel-live-control**：操作当前打开的 Excel 工作簿。
+- **maintain-space**：根据新资料更新 ChatGPT Space 页面。
+- **manage-schedules**：管理 Space 页面的定时任务。
+- **organize-space**：整理 ChatGPT Space 页面结构。
+- **write-page**：创建或修改 ChatGPT Pages 内容。
+
+#### 网站与动态宠物
+
+- **sites**：创建、修改和发布网站。
+- **sites-remix**：基于已有 Site 创建新副本。
+- **create-pet**：创建、修复和预览 ChatGPT 动态宠物。
+- **pets**：查看、选择、下载或删除 ChatGPT 动态宠物。
+- **update-pet**：检查和更新已有 ChatGPT 动态宠物。
+
+#### 办公模板 Skills
+
+- **artifact-template-analytics-dashboard**：生成业务数据分析仪表板。
+- **artifact-template-business-review**：生成业务表现回顾演示文稿。
+- **artifact-template-design-report**：生成设计评审报告。
+- **artifact-template-experiment-analysis**：生成实验分析报告。
+- **artifact-template-financial-budget**：生成预算和财务情景预测表。
+- **artifact-template-investment-committee-memo**：生成投资委员会备忘录。
+- **artifact-template-legal-memorandum**：生成法律分析备忘录。
+- **artifact-template-market-trends-report**：生成市场趋势演示文稿。
+- **artifact-template-minimal-letterhead**：生成简洁信头格式的商务信函。
+- **artifact-template-operating-calendar**：生成年度运营日历。
+- **artifact-template-operating-review**：生成运营回顾演示文稿。
+- **artifact-template-project-kickoff**：生成项目启动演示文稿。
+- **artifact-template-project-tracker**：生成项目任务跟踪表。
+- **artifact-template-sales-pipeline**：生成销售机会跟踪表。
+- **artifact-template-simple-dark-mode**：生成简洁深色风格演示文稿。
+- **artifact-template-simple-light-mode**：生成简洁浅色风格演示文稿。
+- **artifact-template-strategy-memorandum**：生成战略决策备忘录。
+- **artifact-template-system-design**：生成系统架构设计文档。
+- **artifact-template-team-alignment**：生成团队目标与行动对齐演示文稿。
+- **artifact-template-three-statement-forecast**：生成三张财务报表联动预测表。
+- **template-creator**：把参考样式整理成可复用的模板 Skill。
+
+### 插件与工具包
+
+#### Codex 内置插件
+
+- **browser**：提供浏览器页面交互能力。
+- **chrome**：连接并操作 Chrome 浏览器。
+- **codex-app-tools**：管理 Codex 聊天、项目和桌面功能。
+- **computer-use**：操作电脑上的窗口和控件。
+- **unified-computer-use**：统一提供浏览器与桌面应用操作能力。
+- **visualize**：提供对话中的图表和交互式可视化。
+
+#### 已安装的远程插件
+
+- **Canva**：创建、读取和编辑 Canva 设计、图片与视频。
+- **GitHub**：查看和管理 GitHub 仓库、Issue 与 Pull Request。
+- **OpenAI Templates**：提供可复用的文档、表格和演示模板能力。
+- **Pages**：读写和整理 ChatGPT Space 页面。
+- **Plugin Management**：搜索、检查和管理插件连接。
+- **Superpowers**：提供需求梳理、开发计划、TDD、系统化调试、子 Agent 协作、代码评审和分支收尾等编程工作流。
+- **Sites**：创建、维护和发布网站。
+- **Visualize**：提供可视化能力，与内置可视化用途相近。
+- **Work Pets**：创建和管理 ChatGPT 动态宠物。
+
+#### 办公文档工具包
+
+- **Documents**：处理 Word 文档。
+- **PDF**：处理 PDF 文件。
+- **Presentations**：处理演示文稿。
+- **Spreadsheets**：处理电子表格。
+- **Template Creator**：创建可复用的办公文档模板 Skill。
+
+#### 当前会话可用的其他应用连接
+
+- **ChatGPT Space**：访问 Space 页面和协作资料。
+- **Codex Document Control**：操作当前连接的文档会话。
+- **Hotline**：查询所在地的危机援助热线信息。
+- **Safety Settings**：查看或管理 ChatGPT 家长控制与安全设置。
+
+> **说明：**清单表示盘点时本机缓存或当前会话可见的项目，不代表每个外部账号都已登录，也不保证所有功能在每种会话中都可用。
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
