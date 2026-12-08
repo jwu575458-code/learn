@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>华为数通 · VLAN 10 跨交换机通信</title>
+<style>
+:root{--ink:#17324d;--muted:#60758a;--blue:#2176c7;--blue-pale:#eaf4ff;--green:#20845a;--green-pale:#eaf8f0;--line:#c9d7e4;--paper:#f4f8fc;--white:#fff;--orange:#ff9d42;--shadow:0 18px 50px #17324d12}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);font:16px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink)}.wrap{max-width:1120px;margin:auto;padding:36px 24px 64px}.eyebrow{color:var(--blue);font-weight:750;letter-spacing:.12em;font-size:12px}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.15;margin:8px 0}.hero p{margin:10px 0;color:var(--muted);max-width:720px}.card{background:var(--white);border:1px solid #e0e9f1;border-radius:20px;box-shadow:var(--shadow);margin-top:24px;padding:24px}.card h2{font-size:20px;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 18px;font-size:14px}.topology{background:linear-gradient(180deg,#fbfdff,#f3f8fd);border:1px solid #e3edf6;border-radius:16px;padding:24px 16px 18px;overflow:hidden}.network{display:grid;grid-template-columns:1fr 1.25fr 1.25fr 1fr;align-items:center;min-width:680px;position:relative}.device{position:relative;z-index:2;text-align:center}.pc,.switch{margin:auto;display:flex;align-items:center;justify-content:center}.pc{width:100px;height:72px;color:#236eae}.screen{width:76px;height:48px;border:3px solid currentColor;border-radius:8px;background:#fff;display:grid;place-items:center;font-size:27px;position:relative}.screen:after{content:"";position:absolute;width:26px;height:4px;background:currentColor;bottom:-9px;border-radius:4px}.screen:before{content:"";position:absolute;width:42px;height:4px;background:currentColor;bottom:-14px;border-radius:4px}.switch{width:118px;height:72px;border-radius:15px;background:#e8f7ef;border:2px solid #46a576;color:#187347;gap:6px}.switch span{font-size:27px}.switch i{font-style:normal;font-size:12px;letter-spacing:1px}.name{font-weight:800;margin-top:14px}.ip{font-size:13px;color:var(--muted)}.link{height:5px;background:var(--line);position:absolute;top:36px;z-index:1}.link.left{left:10%;width:18%}.link.mid{left:37%;width:26%;height:7px;background:#8ba8c3}.link.right{right:10%;width:18%}.port-label{position:absolute;z-index:3;top:72px;font-size:12px;line-height:1.35;text-align:center;background:#fff;border:1px solid #dfe9f2;border-radius:9px;padding:6px 8px;box-shadow:0 4px 12px #17324d0c}.port-label.a{left:19%;transform:translateX(-50%)}.port-label.t{left:50%;transform:translateX(-50%);top:74px}.port-label.b{left:81%;transform:translateX(-50%)}.tag{display:inline-block;background:var(--blue-pale);color:#1968a9;padding:2px 8px;border-radius:99px;font-weight:750}.frame{position:absolute;z-index:4;left:10%;top:24px;width:35px;height:25px;border-radius:7px;background:#fff5e9;border:2px solid var(--orange);display:grid;place-items:center;font-size:11px;font-weight:800;color:#a75307;box-shadow:0 3px 12px #ff9d4235;opacity:0}.frame.run{animation:travel 7s linear infinite}@keyframes travel{0%{left:10%;opacity:0}5%{opacity:1}30%{left:28%}55%{left:50%}80%{left:72%}95%{left:90%;opacity:1}100%{left:90%;opacity:0}}.legend{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:92px;color:var(--muted);font-size:13px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--orange);margin-right:6px}.controls{display:flex;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}button{border:0;border-radius:10px;background:var(--blue);color:#fff;padding:10px 16px;font-weight:750;cursor:pointer}button.secondary{background:#edf3f8;color:var(--ink)}button:focus-visible{outline:3px solid #84bcf0;outline-offset:2px}.step{flex:1;min-width:240px;color:var(--muted);font-size:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pill{font-size:12px;font-weight:800;color:var(--green);background:var(--green-pale);padding:3px 9px;border-radius:30px}.command{background:#102235;color:#d8e9f8;border-radius:12px;padding:16px;overflow:auto;font:13px/1.8 Consolas,monospace;white-space:pre}.explain{display:grid;gap:10px}.item{display:flex;gap:10px;align-items:flex-start}.num{flex:0 0 25px;height:25px;border-radius:50%;background:var(--blue-pale);color:var(--blue);display:grid;place-items:center;font-size:13px;font-weight:800}.item p{margin:0}.check{background:#f6fbff;border-left:4px solid var(--blue);padding:14px 16px;border-radius:8px}.check code{font-family:Consolas,monospace;background:#eaf1f7;padding:2px 5px;border-radius:4px}.note{font-size:13px;color:var(--muted)}@media(max-width:700px){.wrap{padding:24px 14px 40px}.card{padding:17px}.grid{grid-template-columns:1fr}.topology{padding-left:8px;padding-right:8px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="hero"><div class="eyebrow">华为数通 · HCIA 起步实验</div><h1>让同一 VLAN 跨交换机通信</h1><p>两台电脑接入不同交换机，但都属于 VLAN 10。观察数据帧怎样从 PC1 出发，穿过 Trunk，再到达 PC2。</p></header>
+<section class="card"><h2>先看拓扑</h2><p class="sub">同一个二层广播域跨过两台交换机延伸；橙色小帧会沿链路移动。</p><div class="topology"><div class="network" aria-label="PC1连接SW1，SW1通过Trunk连接SW2，SW2连接PC2">
+<div class="link left"></div><div class="link mid"></div><div class="link right"></div>
+<div class="device"><div class="pc"><div class="screen">🖥</div></div><div class="name">PC1</div><div class="ip">192.168.10.11/24</div></div>
+<div class="device"><div class="switch"><span>⇄</span><i>PORTS</i><span>⇄</span></div><div class="name">SW1</div><div class="ip">二层交换机</div></div>
+<div class="device"><div class="switch"><span>⇄</span><i>PORTS</i><span>⇄</span></div><div class="name">SW2</div><div class="ip">二层交换机</div></div>
+<div class="device"><div class="pc"><div class="screen">🖥</div></div><div class="name">PC2</div><div class="ip">192.168.10.12/24</div></div>
+<div class="port-label a">GE0/0/1<br><b>Access · VLAN 10</b></div><div class="port-label t">GE0/0/24 ↔ GE0/0/24<br><b>Trunk · 放行 VLAN 10</b></div><div class="port-label b">GE0/0/1<br><b>Access · VLAN 10</b></div>
+<div class="frame" id="frame">帧</div></div><div class="legend"><span><i class="dot"></i>正在传输的数据帧</span><span>两台 PC 同属 VLAN 10 / 192.168.10.0/24</span></div></div>
+<div class="controls"><button id="play">▶ 播放数据帧</button><button class="secondary" id="pause">暂停</button><div class="step" id="status" aria-live="polite">准备就绪：点击播放，观察数据帧通过两台交换机。</div></div></section>
+<section class="card"><h2>配置命令</h2><p class="sub">端口按示意图假设；真实设备请先核对型号和接口编号。</p><div class="grid"><div><h3>SW1</h3><pre class="command">system-view
+sysname SW1
+vlan 10
+quit
+interface GigabitEthernet 0/0/1
+ port link-type access
+ port default vlan 10
+quit
+interface GigabitEthernet 0/0/24
+ port link-type trunk
+ port trunk allow-pass vlan 10
+quit</pre></div><div><h3>SW2</h3><pre class="command">system-view
+sysname SW2
+vlan 10
+quit
+interface GigabitEthernet 0/0/1
+ port link-type access
+ port default vlan 10
+quit
+interface GigabitEthernet 0/0/24
+ port link-type trunk
+ port trunk allow-pass vlan 10
+quit</pre></div></div></section>
+<section class="card"><h2>把命令和图对起来</h2><div class="explain"><div class="item"><span class="num">1</span><p><b>PC 接入口是 Access。</b>交换机把 PC 发来的无标签帧归入端口默认 VLAN，也就是 VLAN 10。</p></div><div class="item"><span class="num">2</span><p><b>交换机互联口是 Trunk。</b>Trunk 可以承载多个 VLAN；本实验显式放行 VLAN 10。</p></div><div class="item"><span class="num">3</span><p><b>到 SW2 后再从 Access 口发给 PC2。</b>PC1 与 PC2 在同一子网，所以本实验不需要三层网关。</p></div></div></section>
+<section class="card"><h2>验证与排障</h2><div class="check">PC1 设置 <code>192.168.10.11/24</code>，PC2 设置 <code>192.168.10.12/24</code>，然后从 PC1 执行 <code>ping 192.168.10.12</code>。交换机可查看 <code>display vlan 10</code>、<code>display port vlan</code> 和互联接口状态。</div><p class="note">不通时依次核对：物理链路 Up、PC 地址与掩码、Access 端口 VLAN、两台交换机均创建 VLAN 10、Trunk 两端均放行 VLAN 10。VRP 命令与端口名可能随型号和版本变化。</p></section>
+</main><script>
+const frame=document.querySelector('#frame'),status=document.querySelector('#status');let timer;const lines=['数据帧从 PC1 发出，SW1 的 Access 口将它归入 VLAN 10。','帧到达 SW1。交换机根据 VLAN 10 的转发表决定向 Trunk 转发。','帧通过两端均放行 VLAN 10 的 Trunk 链路到达 SW2。','SW2 从 VLAN 10 的 Access 口发出帧，PC2 收到数据。'];function play(){frame.classList.remove('run');void frame.offsetWidth;frame.classList.add('run');let i=0;status.textContent=lines[0];clearInterval(timer);timer=setInterval(()=>{i++;if(i<lines.length)status.textContent=lines[i];else{clearInterval(timer);status.textContent='一轮完成。PC1 与 PC2 已通过二层 VLAN 10 链路通信。'}},1750)}document.querySelector('#play').addEventListener('click',play);document.querySelector('#pause').addEventListener('click',()=>{frame.classList.remove('run');clearInterval(timer);status.textContent='动画已暂停。点击“播放数据帧”可从头播放。'});
+</script></body></html>
