@@ -6,10 +6,21 @@
 
 ## 拓扑与端口规划
 
-```text
-PC1                         SW1                          SW2                         PC2
-192.168.10.11/24   GE0/0/1    GE0/0/24       GE0/0/24    GE0/0/1   192.168.10.12/24
-       ────────────────────────┤ Access VLAN 10 ├═══════├ Trunk VLAN 10 ├────────────────────
+```mermaid
+flowchart LR
+    PC1["🖥️ PC1<br/>192.168.10.11/24"]
+    SW1["🔀 SW1<br/>二层交换机"]
+    SW2["🔀 SW2<br/>二层交换机"]
+    PC2["🖥️ PC2<br/>192.168.10.12/24"]
+
+    PC1 ---|"GE0/0/1<br/>Access · VLAN 10"| SW1
+    SW1 ===|"GE0/0/24 ↔ GE0/0/24<br/>Trunk · 放行 VLAN 10"| SW2
+    SW2 ---|"GE0/0/1<br/>Access · VLAN 10"| PC2
+
+    classDef pc fill:#e8f3ff,stroke:#2878c7,stroke-width:2px,color:#123
+    classDef sw fill:#e8f8ef,stroke:#28965a,stroke-width:2px,color:#123
+    class PC1,PC2 pc
+    class SW1,SW2 sw
 ```
 
 端口假设：PC1 接 SW1 的 `GE0/0/1`，PC2 接 SW2 的 `GE0/0/1`，交换机互联使用两端的 `GE0/0/24`。实际设备端口编号可能不同，配置前请按设备型号与连线调整。
