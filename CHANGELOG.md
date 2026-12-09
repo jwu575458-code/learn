@@ -47,3 +47,7 @@
 - 新增 HTML 数通交互课件，使用图形化拓扑和数据帧动画讲解 VLAN 10 跨交换机通信。
 
 - 修正悬停状态文案，明确区分 Access 入方向的内部 VLAN 标识和 Trunk 线路上的 802.1Q 标签。
+
+## 2026-12-09
+
+- 更新 `AI核心.md` 的 Skills、MCP 与插件清单，补充 Obsidian、Ponytail、Remotion、Pages 评论及当前会话可用的应用，记录旧 `obsidian-vault` Skill 已卸载和独立 Obsidian MCP 的配置状态。

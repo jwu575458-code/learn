@@ -328,9 +328,9 @@ __pycache__/
 
 
 
-## 当前已安装 Skills 与插件清单
+## Skills、MCP 与插件清单
 
-> **盘点日期：2026-12-07。**以下根据本机 Codex 技能目录、插件缓存和当前会话可用工具整理。插件更新、切换账号或会话后，清单可能变化。Skill 是工作方法说明；插件或工具包提供具体能力。
+> **最近更新：2026-12-09。**在 2026-12-07 的清单上，依据本机 Codex 配置、插件清单和本次会话可用工具补充记录。日期表示盘点时间。插件的安装状态、MCP 的连通状态和当前会话可见的应用能力需分别确认。
 
 ### Skills（技能）
 
@@ -376,6 +376,34 @@ Superpowers 是一套可组合的开发流程。下列 Skills 帮助 Agent 按�
 - **writing-skills**：编写和改进可复用的 Skills。
 - **superpowers**：介绍并引导使用 Superpowers 开发流程。
 
+#### Ponytail 插件提供的开发 Skills
+
+- **ponytail**：用满足需求的最小改动完成开发，保留必要的校验和错误处理。
+- **ponytail-review**：检查一次代码改动及相关代码的正确性、风险、性能和复杂度。
+- **ponytail-audit**：只读检查整个仓库的缺陷、风险和可精简之处。
+- **ponytail-debt**：汇总代码中明确标注的临时方案与技术债。
+- **ponytail-gain**：查看项目公布的基准对比结果。
+- **ponytail-help**：查看使用等级和命令速查。
+
+#### Obsidian 插件提供的笔记 Skills
+
+- **obsidian-markdown**：编写支持双向链接、嵌入、标注框和属性的 Obsidian Markdown 笔记。
+- **obsidian-bases**：编辑 `.base` 文件，为笔记创建表格、卡片等视图并配置筛选和公式。
+- **json-canvas**：创建和编辑 `.canvas` 文件中的节点、分组和连线。
+- **obsidian-cli**：通过官方 CLI 搜索、读取和管理本地笔记。使用时需开启 Obsidian 桌面应用及其 CLI 功能。
+- **obsidian-headless**：通过 Obsidian Headless 在命令行使用 Sync 或 Publish，适合无需打开桌面应用的同步和发布任务。
+- **defuddle**：用 Defuddle CLI 将网页正文转成 Markdown。
+- **knap**：用 Knap CLI 将 JSON 或 CSV 数据按模板生成 Markdown。
+
+#### Remotion 视频 Skills
+
+- **remotion-best-practices**：根据视频任务选择合适的 Remotion Skill。
+- **remotion-create**、**remotion-markup**：新建视频并编写画面、动画和特效。
+- **remotion-interactivity**、**remotion-studio**：让图层、时序和样式能在 Remotion Studio 编辑，并预览视频。
+- **remotion-captions**、**remotion-maps**、**remotion-multimedia**：处理字幕、地图动画和音视频素材。
+- **remotion-render**：导出视频、静帧或 OpenTimelineIO 时间线。
+- **remotion-docs**、**remotion-license**、**remotion-upgrade**、**remotion-saas**：查阅文档和许可信息、升级 Remotion、构建使用 Remotion 的应用。
+
 #### Canva 设计能力
 
 - **canva-agent-guide**：选择合适的 Canva 工作流程和工具。
@@ -404,6 +432,7 @@ Superpowers 是一套可组合的开发流程。下列 Skills 帮助 Agent 按�
 - **manage-schedules**：管理 Space 页面的定时任务。
 - **organize-space**：整理 ChatGPT Space 页面结构。
 - **write-page**：创建或修改 ChatGPT Pages 内容。
+- **page-comments**：在已有的 Page、演示文稿或工作簿评论讨论中回复。
 
 #### 网站与动态宠物
 
@@ -437,6 +466,14 @@ Superpowers 是一套可组合的开发流程。下列 Skills 帮助 Agent 按�
 - **artifact-template-three-statement-forecast**：生成三张财务报表联动预测表。
 - **template-creator**：把参考样式整理成可复用的模板 Skill。
 
+### 独立配置的 MCP
+
+| 名称 | 用途 | 本次确认的状态 |
+| --- | --- | --- |
+| `obsidian` | 通过 Obsidian 的 Local REST API with MCP 社区插件连接本地笔记库 | 用户级配置已启用，地址为 `https://127.0.0.1:27124/mcp/`，从环境变量 `OBSIDIAN_LOCAL_REST_API_KEY` 读取令牌。`codex mcp list` 已列出该项，实际连通性待验证。 |
+
+这条 MCP 配置由 Codex 单独管理。要使用它，需在 Obsidian 打开目标笔记库、启用社区插件并在本机配置令牌。上面的 Obsidian CLI Skill 可以通过官方 CLI 访问笔记库，无需配置这条 MCP。[社区插件说明](https://community.obsidian.md/plugins/obsidian-local-rest-api)
+
 ### 插件与工具包
 
 #### Codex 内置插件
@@ -448,6 +485,11 @@ Superpowers 是一套可组合的开发流程。下列 Skills 帮助 Agent 按�
 - **unified-computer-use**：统一提供浏览器与桌面应用操作能力。
 - **visualize**：提供对话中的图表和交互式可视化。
 
+#### 已安装的本地插件
+
+- **Obsidian 1.2.3**（`obsidian@obsidian-skills`）：提供上面的七个笔记 Skills。本机已启用该插件，之前单独安装的 `obsidian-vault` Skill 已卸载。[Obsidian 官方仓库](https://github.com/obsidianmd/obsidian-skills)
+- **Ponytail 5.3.3**（`ponytail@ponytail`）：提供简化实现、代码评审、仓库审计和技术债盘点等 Skills。本机已启用。
+
 #### 已安装的远程插件
 
 - **Canva**：创建、读取和编辑 Canva 设计、图片与视频。
@@ -455,10 +497,16 @@ Superpowers 是一套可组合的开发流程。下列 Skills 帮助 Agent 按�
 - **OpenAI Templates**：提供可复用的文档、表格和演示模板能力。
 - **Pages**：读写和整理 ChatGPT Space 页面。
 - **Plugin Management**：搜索、检查和管理插件连接。
+- **Remotion 4.0.544**：提供视频制作、预览和渲染的 Skills。版本来自本机插件缓存，本次会话可见相应 Skills。
 - **Superpowers**：提供需求梳理、开发计划、TDD、系统化调试、子 Agent 协作、代码评审和分支收尾等编程工作流。
 - **Sites**：创建、维护和发布网站。
 - **Visualize**：提供可视化能力，与内置可视化用途相近。
 - **Work Pets**：创建和管理 ChatGPT 动态宠物。
+- **1 Billion Brain Cells**：在聊天中玩排序、找不同、路径和序列记忆等小游戏。
+- **Caveman Mode**：在聊天中选择并启用回答风格，与用户目录里的 `caveman` Skill 分开提供。
+- **drawDash - Sketch Challenge!**：在聊天中限时画图，由 ChatGPT 猜题。
+
+以上三款聊天应用均有本机安装记录，本次会话也可见其工具。
 
 #### 办公文档工具包
 
@@ -474,8 +522,10 @@ Superpowers 是一套可组合的开发流程。下列 Skills 帮助 Agent 按�
 - **Codex Document Control**：操作当前连接的文档会话。
 - **Hotline**：查询所在地的危机援助热线信息。
 - **Safety Settings**：查看或管理 ChatGPT 家长控制与安全设置。
+- **Automations**：创建和管理提醒与定时任务。
+- **Wallet**：管理购物使用的支付方式和联系资料。
 
-> **说明：**清单表示盘点时本机缓存或当前会话可见的项目，不代表每个外部账号都已登录，也不保证所有功能在每种会话中都可用。
+本次会话还提供 **Artifact Session**（编辑当前关联的表格和演示文稿）和 **Node REPL**（运行可保留变量的 JavaScript 会话）。会话工具是否可见取决于当前运行环境和账号配置。
 
 
 
