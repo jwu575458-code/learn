@@ -960,6 +960,250 @@ flowchart LR
 
 ---
 
+#### Codex 工作树移交与 Git 分支合并
+
+##### 一、三个功能分别有什么作用？
+
+| 功能 | 作用 | 是否自动合并到 main |
+|---|---|---|
+| 移动到工作树 | 将当前聊天和开发任务移至独立工作目录 | 否 |
+| 移动到主检出 | 将当前聊天和开发任务移回本地项目目录 | 否 |
+| Git Merge | 将开发分支的成果合入目标分支 | 目标为 main 时，是 |
+
+首先要区分两个概念：
+
+- **主检出（Main Checkout）**：电脑上原始的项目工作目录。
+- **主分支（main）**：Git 仓库中的主开发分支。
+
+主检出可以使用不同的分支，例如 `main`、`codex/dev`、`codex/test`。
+
+---
+
+##### 二、完整操作流程图
+
+假设你正在开发一个自动化测试工具，使用 `codex/dev` 开发分支，开发到一半时，突然需要处理现场紧急故障。
+
+```mermaid
+flowchart TD
+    A[主检出：桌面项目目录<br/>聊天 A 使用 codex/dev 分支<br/>新功能开发进度 50%]
+    A --> B[① 点击移动到工作树]
+
+    B --> C[独立工作树<br/>codex/dev 分支]
+    B --> D[主检出<br/>切换到 main 分支]
+
+    C --> E[聊天 A 继续开发新功能]
+    D --> F[新建聊天 B<br/>修复现场紧急故障]
+
+    E --> G[新功能开发完成<br/>Git Commit 提交]
+    F --> H[现场故障修复完成<br/>Git Commit 提交]
+
+    G --> I[② 点击移动到主检出]
+    H --> I
+
+    I --> J[主检出切换到 codex/dev 分支<br/>可以看到新增功能]
+    I --> K[独立工作树<br/>释放 codex/dev 分支]
+
+    J --> L[本地使用 VS Code 调试和测试]
+    L --> M[测试通过并提交所有修改]
+
+    M --> N[③ git switch main<br/>切换到主分支]
+    N --> O[④ git merge codex/dev<br/>合并开发分支]
+
+    O --> P{是否存在冲突}
+    P -->|有| Q[解决冲突并完成合并提交]
+    P -->|无| R[合并完成]
+    Q --> R
+
+    R --> S[main 同时拥有新功能<br/>和现场故障修复成果]
+    S --> T[验证程序运行正常]
+    T --> U[⑤ git push origin main<br/>同步到 GitHub]
+
+    style A fill:#dbeafe,stroke:#2563eb
+    style B fill:#fef3c7,stroke:#d97706
+    style C fill:#dcfce7,stroke:#16a34a
+    style D fill:#dbeafe,stroke:#2563eb
+    style I fill:#fef3c7,stroke:#d97706
+    style J fill:#dbeafe,stroke:#2563eb
+    style K fill:#eeeeee,stroke:#888888
+    style N fill:#f3e8ff,stroke:#9333ea
+    style O fill:#f3e8ff,stroke:#9333ea
+    style P fill:#fee2e2,stroke:#dc2626
+    style S fill:#dcfce7,stroke:#16a34a
+    style U fill:#dcfce7,stroke:#16a34a
+```
+
+##### 三、各阶段的详细说明
+
+###### ① 移动到工作树
+
+将正在进行的开发任务转移到独立工作目录中，腾出本地项目目录处理其他任务。
+
+| 工作位置 | 使用分支 | 负责的任务 |
+|---|---|---|
+| 主检出 | main | 修复现场故障 |
+| 独立工作树 | codex/dev | 开发新功能 |
+
+两个聊天可以同时开发，各自修改自己的项目文件。
+
+###### ② 移动到主检出
+
+新功能开发完成后，将聊天及开发状态移回桌面项目目录，方便使用 VS Code 进行运行、调试和测试。
+
+| 工作位置 | 使用分支 | 状态 |
+|---|---|---|
+| 主检出 | codex/dev | 可以看到新功能 |
+| 独立工作树 | 通常为分离状态 | 释放开发分支 |
+| main 分支 | 暂时未被检出 | 保留故障修复成果 |
+
+**此时虽然桌面项目已经能够看到新增功能，但新增功能还没有合入 main 主分支。**
+
+###### ③ 切换到 main 主分支
+
+确认开发分支的所有修改均已提交，然后执行：
+
+```bash
+git switch main
+```
+
+此时桌面项目重新显示 `main` 分支的文件。
+
+刚才开发的新功能可能会暂时消失，因为它仍然保存在 `codex/dev` 分支中。
+
+###### ④ 将开发成果合并到 main
+
+执行：
+
+```bash
+git merge codex/dev
+```
+
+含义是将 `codex/dev` 分支的开发成果合并到当前所在的 `main` 分支。
+
+```mermaid
+flowchart LR
+    A[初始版本] --> B[main 分支<br/>修复现场故障]
+    A --> C[codex/dev 分支<br/>增加新功能]
+    B --> D[Git Merge]
+    C --> D
+    D --> E[main 最新版本<br/>故障修复 + 新增功能]
+    style B fill:#dbeafe,stroke:#2563eb
+    style C fill:#dcfce7,stroke:#16a34a
+    style D fill:#fef3c7,stroke:#d97706
+    style E fill:#dcfce7,stroke:#16a34a
+```
+
+合并成功后，`main` 主分支才正式拥有两边的开发成果。
+
+###### ⑤ 推送到 GitHub
+
+检查远程分支状态、完成必要的同步并验证合并结果后，执行：
+
+```bash
+git push origin main
+```
+
+将本地 `main` 分支的最新提交同步到 GitHub。
+
+---
+
+##### 四、整个操作过程的状态变化
+
+| 操作阶段 | 主检出使用的分支 | 独立工作树使用的分支 | main 是否拥有完整新功能 |
+|---|---|---|---|
+| 开始开发 | codex/dev | 无 | ❌ |
+| 移动到工作树 | main | codex/dev | ❌ |
+| 工作树开发完成并提交 | main | codex/dev | ❌ |
+| 移动到主检出 | codex/dev | 分离状态 | ❌ |
+| 本地调试完成 | codex/dev | 分离状态 | ❌ |
+| 切换到 main | main | 分离状态 | ❌ |
+| Git Merge 合并完成 | main | 分离状态 | ✅ |
+| Git Push 推送完成 | main | 分离状态 | ✅ |
+
+以上为典型操作示例，实际移交时的分支安排取决于当前环境和分支占用情况。
+
+---
+
+##### 五、能否省略移动到主检出，直接合并？
+
+**完全可以，而且这种方式更加简单。**
+
+如果独立工作树中的功能已经开发完成并通过测试，就可以直接在使用 `main` 分支的主检出中执行合并。
+
+```mermaid
+flowchart TD
+    A[主检出开发新功能] --> B[移动到工作树]
+    B --> C[独立工作树<br/>codex/dev 开发新功能]
+    B --> D[主检出<br/>main 修复故障]
+    C --> E[开发完成并提交]
+    D --> F[修复完成并提交]
+    E --> G[在主检出的 main 分支执行<br/>git merge codex/dev]
+    F --> G
+    G --> H[验证合并结果]
+    H --> I[git push origin main]
+    style B fill:#fef3c7,stroke:#d97706
+    style C fill:#dcfce7,stroke:#16a34a
+    style D fill:#dbeafe,stroke:#2563eb
+    style G fill:#f3e8ff,stroke:#9333ea
+    style I fill:#dcfce7,stroke:#16a34a
+```
+
+即使 `codex/dev` 分支仍然被独立工作树占用，也可以合并它。
+
+Git 的分支占用限制主要针对分支检出操作，允许其他工作树读取和合并该分支。
+
+###### 两种方式如何选择？
+
+| 使用场景 | 推荐方式 |
+|---|---|
+| 需要回到桌面项目继续开发 | 移动到主检出 |
+| 需要使用本地 VS Code 调试 | 可以移动到主检出 |
+| 工作树已经完成开发和测试 | 直接合并 |
+| 多个工作树的成果需要汇总 | 在 main 中分别合并 |
+| 需要将成果上传到 GitHub | 合并完成后推送 |
+
+---
+
+##### 六、以后可以直接使用的 Codex 提示词
+
+**第一步：在独立工作树中。**
+
+> 检查当前工作树的修改内容，完成测试后，将修改提交到当前开发分支。
+
+**第二步：在 main 分支所在的工作树中。**
+
+> 将 codex/dev 分支的开发成果合并到 main 主分支，检查是否存在冲突，保留双方有效修改，合并后验证功能是否正常。
+
+**第三步：发布到 GitHub。**
+
+> 检查本地 main 和远程 main 的差异，确认没有问题后推送到 GitHub。
+
+**第四步：清理工作树。**
+
+> 检查开发分支是否已全部合入 main，确认没有遗漏的修改和未提交的文件后，清理对应工作树和开发分支。
+
+---
+
+##### 七、最终总结
+
+| 功能 | 一句话理解 |
+|---|---|
+| 移动到工作树 | 把工作搬出去 |
+| 移动到主检出 | 把工作搬回来 |
+| Git Commit | 保存开发成果 |
+| Git Switch | 切换开发路线 |
+| Git Merge | 汇总开发成果 |
+| Git Push | 上传开发成果 |
+
+**最重要的结论：**
+
+移动到工作树和移动到主检出，解决的是**在哪里工作**的问题。
+
+Git Merge 解决的是**如何将开发成果合入主分支**的问题。
+
+如果最终目的只是把工作树中的修改合入 `main` 主分支，那么在工作树完成提交后，直接在 `main` 所在的工作目录执行 `git merge 开发分支名` 即可。
+
+---
+
 ### 十一、结合你电脑上的真实情况
 
 我刚刚重新检查了你的 `learn` 仓库。
