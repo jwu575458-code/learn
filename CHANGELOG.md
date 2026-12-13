@@ -51,3 +51,7 @@
 ## 2026-12-09
 
 - 更新 `AI核心.md` 的 Skills、MCP 与插件清单，补充 Obsidian、Ponytail、Remotion、Pages 评论及当前会话可用的应用，记录旧 `obsidian-vault` Skill 已卸载和独立 Obsidian MCP 的配置状态。
+
+## 2026-12-13
+
+- 删除仓库根目录的 `LICENSE` 文件。
