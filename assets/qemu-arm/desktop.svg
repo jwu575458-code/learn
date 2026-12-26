@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="414" viewBox="0 0 1120 414" role="img" aria-labelledby="title">
+<title id="title">软件选择示意图，选择带 UKUI GUI 的服务器，远程桌面客户端仅为附加项。</title>
+<rect width="1120" height="414" rx="18" fill="#f1f5f9"/>
+<g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#142e49">
+<text x="34" y="49" font-size="26" font-weight="bold">软件选择</text><text x="1084" y="47" text-anchor="end" fill="#465f78" font-size="19">按镜像软件组绘制 · 仅列出相关项</text>
+<rect x="34" y="77" width="530" height="303" rx="12" fill="white"/>
+<rect x="582" y="77" width="504" height="303" rx="12" fill="white"/>
+<g font-size="21" font-weight="bold"><text x="61" y="121">基本环境 · 单选</text><text x="609" y="121">附加选项 · 按需勾选</text></g>
+<rect x="50" y="250" width="498" height="112" rx="9" fill="#d9f6ee" stroke="#008574" stroke-width="2"/>
+<g fill="none" stroke="#8091a6" stroke-width="2"><circle cx="78" cy="166" r="11"/><circle cx="78" cy="218" r="11"/><rect x="611" y="155" width="22" height="22" rx="3"/></g>
+<circle cx="78" cy="284" r="11" fill="white" stroke="#008574" stroke-width="2"/><circle cx="78" cy="284" r="6" fill="#008574"/>
+<g font-size="22"><text x="107" y="174">最小安装</text><text x="107" y="226">带 GUI 的服务器</text><text x="107" y="292" font-weight="bold" fill="#006657">带 UKUI GUI 的服务器</text><text x="654" y="174">远程桌面客户端</text></g>
+<g fill="#475e72" font-size="19"><text x="107" y="333">Server with UKUI GUI</text><text x="609" y="219">用于连接其他电脑的桌面。</text><text x="609" y="253">只勾选这一项，不能装齐本机桌面。</text></g>
+<path d="M608 281H1060" stroke="#dae2eb"/>
+<text x="609" y="329" font-size="21" fill="#006657" font-weight="bold">选好后点“完成”，回到摘要页复核。</text>
+</g></svg>

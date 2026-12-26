@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="426" viewBox="0 0 1120 426" role="img" aria-labelledby="title">
+<title id="title">安装参数与文件去向。/D 指向程序目录，虚拟磁盘和固件变量另存。</title>
+<rect width="1120" height="426" rx="18" fill="#f1f5f9"/>
+<g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#142e49">
+<text x="36" y="48" font-size="26" font-weight="bold">安装命令中的两个参数</text>
+<rect x="34" y="72" width="1052" height="72" rx="10" fill="#132c46"/>
+<g font-family="Consolas,monospace" font-size="25">
+<text x="58" y="117" fill="#fff">qemu-w64-setup-20261218.exe</text>
+<text x="522" y="117" fill="#fbd084">/S</text>
+<text x="646" y="117" fill="#77ebd6">/D=C:\ruanjian\qemu</text>
+</g>
+<path d="M539 134v22h-16M799 134v22h16" fill="none" stroke="#60778d" stroke-width="2"/>
+<g font-size="20"><text x="511" y="179" text-anchor="end">静默安装，不弹出目录选择页</text><text x="798" y="179" text-anchor="middle">指定程序目录，放在最后</text></g>
+<rect x="34" y="208" width="510" height="190" rx="10" fill="#fff"/>
+<rect x="560" y="208" width="526" height="190" rx="10" fill="#fff"/>
+<path d="M37 226v34" stroke="#1167ae" stroke-width="6"/><path d="M563 226v34" stroke="#008574" stroke-width="6"/>
+<g font-size="21" font-weight="bold"><text x="58" y="250" fill="#1167ae">安装器写入 · 程序目录</text><text x="586" y="250" fill="#007668">创建虚拟机时写入 · 每台一份</text></g>
+<g font-family="Consolas,monospace" font-size="22">
+<text x="58" y="293">C:\ruanjian\qemu\</text><text x="83" y="332">qemu-system-aarch64.exe</text><text x="83" y="366">qemu-img.exe  +  share\</text>
+<text x="586" y="293">C:\ruanjian\Kylin-ARM64\</text><text x="612" y="332">kylin.qcow2</text><text x="612" y="366">vars.fd</text></g>
+<g font-size="19" fill="#475e72"><text x="810" y="332">麒麟系统和用户文件</text><text x="810" y="366">UEFI 启动变量</text></g>
+</g></svg>
