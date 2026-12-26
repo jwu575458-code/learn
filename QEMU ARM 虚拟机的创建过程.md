@@ -372,7 +372,7 @@ grep -E '^@.*(kylin-desktop|gnome-desktop|ukui-desktop|minimal)' /root/anaconda-
 
 **下面这段 PowerShell 命令用于在 QEMU 虚拟机里安装银河麒麟 V10 ARM64 系统。** QEMU 装到 `C:\ruanjian\qemu` 后，把下面命令中同名的 ISO 放在 Windows 桌面，整段复制到 PowerShell 执行即可，无需先运行前面的命令。
 
-它会新建一台 4 核、8 GiB 内存、60 GiB 虚拟硬盘的机器并启动安装向导。为保留原虚拟机，新机放在 `C:\ruanjian\Kylin-ARM64-02`。该目录已存在时会停止。安装完成后按第 7 节开机，记得把 `$VM` 改为这个目录。
+它会新建一台 4 核、8 GiB 内存、60 GiB 虚拟硬盘的机器并启动安装向导。为保留原虚拟机，新机放在 `C:\ruanjian\Kylin-ARM64-02`。该目录已存在时会停止。安装完成后，以后开机直接用第 10 节的命令。
 
 ```powershell
 $Q = 'C:\ruanjian\qemu'
@@ -406,3 +406,31 @@ if (-not (Test-Path -LiteralPath $iso -PathType Leaf)) {
 ```
 
 启动菜单选 **Install Kylin Server-10**，按 **Enter**。进入安装向导后，在“软件选择”中选 **带 UKUI GUI 的服务器**，再按提示完成安装。
+
+## 10. 银河麒麟 ARM64 虚拟机启动命令（安装完成后）
+
+**第 9 节用于安装，本节用于日常开机。** 确认虚拟机已关机、原 QEMU 窗口已退出，再把下面整段复制到 Windows PowerShell 执行。命令直接从已有的虚拟硬盘启动，无需 ISO，也不会重建磁盘。
+
+- **第 9 节新装的虚拟机**用默认目录 `C:\ruanjian\Kylin-ARM64-02`，直接复制即可。
+- **本机原来装好的虚拟机**只需把第二行改为 `$VM = 'C:\ruanjian\Kylin-ARM64'`。
+
+```powershell
+$Q = 'C:\ruanjian\qemu'
+$VM = 'C:\ruanjian\Kylin-ARM64-02'
+
+if ((Test-Path -LiteralPath "$VM\kylin.qcow2" -PathType Leaf) -and (Test-Path -LiteralPath "$VM\vars.fd" -PathType Leaf)) {
+    Start-Process -FilePath "$Q\qemu-system-aarch64.exe" -ArgumentList @(
+        '-machine virt,gic-version=3 -cpu cortex-a72 -smp 4 -m 8192'
+        "-drive if=pflash,format=raw,readonly=on,file=`"$Q\share\edk2-aarch64-code.fd`""
+        "-drive if=pflash,format=raw,file=`"$VM\vars.fd`""
+        "-drive if=none,id=hd,format=qcow2,file=`"$VM\kylin.qcow2`""
+        '-device virtio-blk-pci,drive=hd -device virtio-gpu-pci'
+        '-device qemu-xhci -device usb-kbd -device usb-tablet'
+        '-boot menu=on'
+        '-netdev user,id=net0 -device virtio-net-pci,netdev=net0'
+        "-name $(Split-Path -Leaf $VM)"
+    )
+} else {
+    throw "在 $VM 中找不到完整的 kylin.qcow2 和 vars.fd，请核对虚拟机目录。"
+}
+```
