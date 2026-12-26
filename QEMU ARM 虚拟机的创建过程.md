@@ -367,3 +367,42 @@ grep -E '^@.*(kylin-desktop|gnome-desktop|ukui-desktop|minimal)' /root/anaconda-
 查日志时，`-b` 限定本次开机，`-u` 指定服务，`-n 50` 取最后 50 条，`--no-pager` 直接输出，`-l` 保留完整行。`lspci -nnk` 列出 PCI 设备名称、编号及内核驱动。`grep -A 3` 保留匹配行之后的三行，`-E` 允许用竖线匹配多个候选词，`-i` 忽略大小写。`rpm -q` 只查询已装软件包。
 
 **本次能确认的范围**　实际运行参数来自已启动的 QEMU 进程，用户确认安装完成后能正常进入桌面。旧虚拟机缺少启动参数、软件选择记录和当次日志，无法确定之前只见字符界面的具体原因。保留本次完整参数并在安装前复核基本环境，便于以后对照复现。
+
+## 9. 银河麒麟 ARM64 系统安装命令
+
+**下面这段 PowerShell 命令用于在 QEMU 虚拟机里安装银河麒麟 V10 ARM64 系统。** QEMU 装到 `C:\ruanjian\qemu` 后，把下面命令中同名的 ISO 放在 Windows 桌面，整段复制到 PowerShell 执行即可，无需先运行前面的命令。
+
+它会新建一台 4 核、8 GiB 内存、60 GiB 虚拟硬盘的机器并启动安装向导。为保留原虚拟机，新机放在 `C:\ruanjian\Kylin-ARM64-02`。该目录已存在时会停止。安装完成后按第 7 节开机，记得把 `$VM` 改为这个目录。
+
+```powershell
+$Q = 'C:\ruanjian\qemu'
+$VM = 'C:\ruanjian\Kylin-ARM64-02'
+$iso = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Kylin-Server-10-aarch64-Release-Build01.04-lic-2021031009-arm64.iso'
+
+if (-not (Test-Path -LiteralPath $iso -PathType Leaf)) {
+    throw "桌面上找不到镜像 $iso"
+} elseif (Test-Path -LiteralPath $VM) {
+    throw "目录已存在，请将变量 VM 改成新目录。未覆盖 $VM"
+} else {
+    Get-Item -LiteralPath "$Q\qemu-system-aarch64.exe","$Q\qemu-img.exe","$Q\share\edk2-aarch64-code.fd","$Q\share\edk2-aarch64-vars.fd" -ErrorAction Stop | Out-Null
+    New-Item -ItemType Directory -Path $VM -ErrorAction Stop | Out-Null
+    Copy-Item -LiteralPath "$Q\share\edk2-aarch64-vars.fd" -Destination "$VM\vars.fd" -ErrorAction Stop
+    & "$Q\qemu-img.exe" create -f qcow2 "$VM\kylin.qcow2" 60G
+    if ($LASTEXITCODE -ne 0) { throw '虚拟磁盘创建失败' }
+
+    Start-Process -FilePath "$Q\qemu-system-aarch64.exe" -ArgumentList @(
+        '-machine virt,gic-version=3 -cpu cortex-a72 -smp 4 -m 8192'
+        "-drive if=pflash,format=raw,readonly=on,file=`"$Q\share\edk2-aarch64-code.fd`""
+        "-drive if=pflash,format=raw,file=`"$VM\vars.fd`""
+        "-drive if=none,id=hd,format=qcow2,file=`"$VM\kylin.qcow2`""
+        '-device virtio-blk-pci,drive=hd -device virtio-gpu-pci'
+        '-device qemu-xhci -device usb-kbd -device usb-tablet'
+        "-drive if=none,id=cd,media=cdrom,readonly=on,file=`"$iso`""
+        '-device usb-storage,drive=cd,removable=on -boot menu=on'
+        '-netdev user,id=net0 -device virtio-net-pci,netdev=net0'
+        '-name Kylin-ARM64-02'
+    )
+}
+```
+
+启动菜单选 **Install Kylin Server-10**，按 **Enter**。进入安装向导后，在“软件选择”中选 **带 UKUI GUI 的服务器**，再按提示完成安装。
