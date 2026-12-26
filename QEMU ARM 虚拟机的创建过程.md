@@ -434,3 +434,111 @@ if ((Test-Path -LiteralPath "$VM\kylin.qcow2" -PathType Leaf) -and (Test-Path -L
     throw "在 $VM 中找不到完整的 kylin.qcow2 和 vars.fd，请核对虚拟机目录。"
 }
 ```
+
+## 11. 创建磁盘快照（关机后）
+
+**已有“原始机器”，想恢复时直接看第 12 节。** 本节用于以后做新快照。先在麒麟里正常关机，等 QEMU 窗口退出。示例针对本机原虚拟机；如果用的是第 9 节新机，把 `$VM` 改为 `C:\ruanjian\Kylin-ARM64-02`。
+
+复制整段到 Windows PowerShell。把 `$Name` 改成这次的新名字。新快照建议用英文、数字和短横线，避免本机 Windows 版 `qemu-img` 直接传中文标签时出现乱码。每次换一个名字，已有目录不会被覆盖。
+
+```powershell
+$Q = 'C:\ruanjian\qemu'
+$VM = 'C:\ruanjian\Kylin-ARM64'
+$Name = 'before-update-01'
+$Dest = "$VM\snapshots\$Name"
+
+if (Test-Path -LiteralPath $Dest) {
+    throw "快照目录已存在，请换个名字：$Dest"
+} elseif (Get-CimInstance Win32_Process -Filter "Name LIKE 'qemu-system-aarch64%.exe'" -ErrorAction Stop | Where-Object { $_.CommandLine -like "*$VM\kylin.qcow2*" }) {
+    throw '这台虚拟机仍在运行，请先在麒麟中正常关机'
+} else {
+    Get-Item -LiteralPath "$VM\kylin.qcow2","$VM\vars.fd","$Q\qemu-img.exe" -ErrorAction Stop | Out-Null
+    New-Item -ItemType Directory -Path $Dest -ErrorAction Stop | Out-Null
+    & "$Q\qemu-img.exe" convert -f qcow2 -O qcow2 "$VM\kylin.qcow2" "$Dest\kylin.qcow2"
+    if ($LASTEXITCODE -ne 0) { throw '复制系统盘失败，不能使用此备份' }
+    Copy-Item -LiteralPath "$VM\vars.fd" -Destination "$Dest\vars.fd" -ErrorAction Stop
+    & "$Q\qemu-img.exe" snapshot -c $Name "$Dest\kylin.qcow2"
+    if ($LASTEXITCODE -ne 0) { throw '创建快照失败' }
+    & "$Q\qemu-img.exe" check "$Dest\kylin.qcow2"
+    if ($LASTEXITCODE -ne 0) { throw '快照盘检查未通过' }
+    & "$Q\qemu-img.exe" snapshot -l "$Dest\kylin.qcow2"
+    $Dest
+}
+```
+
+看到 `No errors were found on the image`，并在列表的 `TAG` 列看到 `before-update-01`，才算创建成功。备份期间不要启动原机。
+
+- `convert` 把当前系统盘导出为独立的 QCOW2 文件，`snapshot -c` 在**副本**中创建命名快照，`snapshot -l` 列出快照。`vars.fd` 单独保存同一时点的 UEFI 启动变量。每份备份都需要额外磁盘空间。
+- 这是关机后的磁盘快照，`VM_SIZE` 为 `0 B` 表示没有保存运行内存。恢复后要重新开机登录。此配置的可写 UEFI 文件是 raw 格式，不使用 `savevm` 或在线迁移。
+
+## 12. 恢复“原始机器”快照并开机
+
+**把快照恢复到新目录，保留现在的系统。** 建议先关闭原虚拟机，避免两台相同的麒麟同时运行。无需安装 ISO，也不用执行第 9、11 节。
+
+| 用途 | 本机路径 |
+|---|---|
+| 现有虚拟机，保持不动 | `C:\ruanjian\Kylin-ARM64` |
+| “原始机器”快照和配套 UEFI 文件 | `C:\ruanjian\Kylin-ARM64\snapshots\原始机器` |
+| 恢复出来的可用虚拟机 | `C:\ruanjian\Kylin-ARM64-Restored` |
+
+### 12.1 提取指定快照
+
+在 Windows PowerShell 里整段执行。恢复现有的“原始机器”时无需改参数。以后恢复第 11 节的示例，只要把 `$Name` 改为 `'before-update-01'`。如果恢复目录已经存在，把 `$Restore` 换成另一个未使用的目录，第 12.2 节也要同步修改。
+
+```powershell
+$Q = 'C:\ruanjian\qemu'
+$VM = 'C:\ruanjian\Kylin-ARM64'
+$Name = '原始机器'
+$Src = "$VM\snapshots\$Name"
+$Restore = 'C:\ruanjian\Kylin-ARM64-Restored'
+
+if (Test-Path -LiteralPath $Restore) {
+    throw "恢复目录已存在，请换一个新目录：$Restore"
+} else {
+    Get-Item -LiteralPath "$Src\kylin.qcow2","$Src\vars.fd","$Q\qemu-img.exe" -ErrorAction Stop | Out-Null
+    $info = & "$Q\qemu-img.exe" info --output=json "$Src\kylin.qcow2" | ConvertFrom-Json -ErrorAction Stop
+    if ($LASTEXITCODE -ne 0) { throw '读取快照列表失败' }
+    $match = @($info.snapshots | Where-Object { $_.name -ceq $Name })
+    if ($match.Count -ne 1) { throw '找不到唯一同名快照，已停止' }
+    $id = $match[0].id
+    "选中快照 $Name，编号 $id"
+    New-Item -ItemType Directory -Path $Restore -ErrorAction Stop | Out-Null
+    & "$Q\qemu-img.exe" convert -f qcow2 -l "snapshot.id=$id" -O qcow2 "$Src\kylin.qcow2" "$Restore\kylin.qcow2"
+    if ($LASTEXITCODE -ne 0) { throw '提取快照失败，请勿启动恢复盘' }
+    & "$Q\qemu-img.exe" check "$Restore\kylin.qcow2"
+    if ($LASTEXITCODE -ne 0) { throw '恢复盘检查未通过，请勿启动' }
+    Copy-Item -LiteralPath "$Src\vars.fd" -Destination "$Restore\vars.fd" -ErrorAction Stop
+    Get-ChildItem -LiteralPath $Restore | Format-Table Name,Length
+}
+```
+
+本机应显示 **选中快照 原始机器，编号 2**。编号 1 是早期乱码标签。`info --output=json` 读取快照列表，`-ceq` 按名称精确匹配，`convert -l` 提取该编号对应的磁盘内容。不同备份的编号可能不同。
+
+确认检查无错误，且恢复目录里有 `kylin.qcow2` 和 `vars.fd` 后再开机。原备份里的 `state.bin` 是未完成的内存导出文件，恢复时不要使用。不要对原盘执行 `snapshot -a`，该命名快照在备份盘里。
+
+### 12.2 从恢复盘开机
+
+下面这段以后可以单独运行。**桌面原有的“银河麒麟 ARM64 开机”快捷方式仍然指向原系统。** 要进入恢复版，请用下面的命令，确认窗口标题包含 `Kylin-ARM64-Restored`。
+
+```powershell
+$Q = 'C:\ruanjian\qemu'
+$VM = 'C:\ruanjian\Kylin-ARM64-Restored'
+
+if ((Test-Path -LiteralPath "$VM\kylin.qcow2" -PathType Leaf) -and (Test-Path -LiteralPath "$VM\vars.fd" -PathType Leaf)) {
+    Start-Process -FilePath "$Q\qemu-system-aarch64.exe" -ArgumentList @(
+        '-machine virt,gic-version=3 -cpu cortex-a72 -smp 4 -m 8192'
+        "-drive if=pflash,format=raw,readonly=on,file=`"$Q\share\edk2-aarch64-code.fd`""
+        "-drive if=pflash,format=raw,file=`"$VM\vars.fd`""
+        "-drive if=none,id=hd,format=qcow2,file=`"$VM\kylin.qcow2`""
+        '-device virtio-blk-pci,drive=hd -device virtio-gpu-pci'
+        '-device qemu-xhci -device usb-kbd -device usb-tablet'
+        '-boot menu=on'
+        '-netdev user,id=net0 -device virtio-net-pci,netdev=net0'
+        "-name $(Split-Path -Leaf $VM)"
+    )
+} else {
+    throw "恢复文件不全，请检查 $VM"
+}
+```
+
+**验证方法**　用快照创建时的账号和密码登录，检查当时的文件和应用，再正常关机并执行第 12.2 节重启。此前已将编号 2 提取到独立测试盘，在不挂 ISO、断网的情况下启动到麒麟图形登录页，未验证登录后的业务数据。
